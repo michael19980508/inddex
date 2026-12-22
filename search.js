@@ -75,7 +75,7 @@
 
   async function loadIndex() {
     if (!indexPromise) {
-      indexPromise = fetch("./search-index.json", { cache: "force-cache" }).then((response) => {
+      indexPromise = fetch("./search-index.json", { cache: "no-cache" }).then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json();
       });
@@ -151,13 +151,19 @@
       return;
     }
 
+    const maxResults = 30;
+    const visibleResults = results.slice(0, maxResults);
+    const resultSummary = results.length > maxResults
+      ? `找到 ${results.length} 筆，顯示前 ${maxResults} 筆`
+      : `找到 ${results.length} 筆`;
+
     area.innerHTML = `
       <div class="search-summary">
-        <div><span class="search-kicker">知識庫搜尋</span><h2>「${escapeHtml(query)}」找到 ${results.length} 筆</h2></div>
+        <div><span class="search-kicker">知識庫搜尋</span><h2>「${escapeHtml(query)}」${resultSummary}</h2></div>
         <button class="search-clear" type="button">清除結果</button>
       </div>
       <ul class="search-list">
-        ${results.slice(0, 30).map((page) => `
+        ${visibleResults.map((page) => `
           <li>
             <a href="${escapeHtml(page.url)}">
               <span class="search-category">${escapeHtml(page.category)}</span>
